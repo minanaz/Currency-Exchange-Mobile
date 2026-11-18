@@ -19,7 +19,7 @@ unreliable wireless segment (Wi-Fi / LTE).
 | CacheStore / CachedEntry | Local storage (AsyncStorage) of the last received data together with `fetchedAt`. |
 | PendingOperationStore / PendingOperation | Persists every data-changing operation with its `requestId` and status until the server confirms the result, so an uncertain operation survives an app restart. |
 | OperationStatus «enumeration» | SENDING → COMPLETED / FAILED, or CHECKING_STATUS when no response arrived. |
-| ConnectivityMonitor | Detects online/offline changes (NetInfo) and notifies listeners. |
+| ConnectivityMonitor | Detects online/offline changes (NetInfo) and whether the server itself is reachable (`GET /api/health`), and notifies listeners. |
 | SyncManager | On reconnection: first resolves pending operations, then refreshes balances, history and rates. |
 
 ### Web service (Node.js + Express)
@@ -31,7 +31,7 @@ unreliable wireless segment (Wi-Fi / LTE).
 | AuthService | Registration (bcrypt password hash) and login (issues a token valid for 24 h). |
 | RateService | Returns rates, using the stored copy when it is fresh (≤ 15 min) and calling NBP otherwise. |
 | NbpClient | Calls the NBP API with a 5 s timeout. |
-| ExchangeService | Business logic of top-up, buy and sell: validation, rate check, duplicate detection by `requestId`, and balance update in one database transaction. |
+| ExchangeService | Business logic of top-up, buy and sell: validation, rate check, duplicate detection by `requestId`, and balance update in one database transaction. `findByRequestId` also answers the app's status check for an uncertain operation. |
 | Database | Wrapper around SQLite; `runInTransaction` guarantees all-or-nothing changes. |
 
 ### Domain model
